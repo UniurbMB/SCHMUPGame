@@ -1,0 +1,42 @@
+package engine;
+
+import collisions.CollisionObject;
+import rendering.RenderObject;
+
+public class Entity {
+	private CollisionObject collider;
+	private RenderObject r;
+	public float x, y;
+	
+	public Entity(float x, float y, CollisionObject collider, RenderObject r) {
+		this.x = x; this.y = y;
+		this.collider = collider;
+		this.r = r;
+		this.collider.setEntity(this);
+		this.r.setEntity(this);
+	}
+	
+	public Entity(CollisionObject collider, RenderObject r) {
+		this(0.0f, 0.0f, collider, r);
+	}
+	
+	public Entity(CollisionObject collider) {
+		this.x = 0.0f; this.y = 0.0f;
+		this.collider = collider;
+		this.r = null;
+	}
+	
+	public boolean isCollidingWith(Entity e) {
+		if(e == this)return false;
+		return this.collider.isCollidingWith(e.collider);
+	}
+	
+	public boolean isCollidingWith(CollisionObject o) {
+		return this.collider.isCollidingWith(o);
+	}
+
+	public CollisionObject getCollider() {
+		return this.collider;
+	}
+	
+}

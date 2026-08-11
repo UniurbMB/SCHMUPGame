@@ -3,13 +3,15 @@ package collisions;
 import java.util.ArrayList;
 import java.util.Optional;
 
+import engine.Entity;
+
 public final class QuadTree {
 	
 	private class QuadTreeNode{
 		private QuadTree tree;
 		private Optional<ArrayList<CollisionObject>> objects;
 		private Optional<QuadTreeNode[]> children;
-		private CollisionObject boundingBox;
+		private Rect boundingBox;
 		private int objectCount;
 		private final int currentDepth;
 		
@@ -26,10 +28,23 @@ public final class QuadTree {
 			return this.boundingBox.isCollidingWith(o);
 		}
 		
+		private boolean collisionTest(CollisionObject o) {
+			if(this.collides(o))
+				if(this.isBranch()) return (
+						this.children.get()[0].collisionTest(o) ||
+						this.children.get()[1].collisionTest(o) ||
+						this.children.get()[2].collisionTest(o) ||
+						this.children.get()[3].collisionTest(o)
+					);
+				else for(int i = 0; i < this.objectCount; i++) if(this.objects.get().get(i).isCollidingWith(o))return true;
+			return false;
+		}
+		
 		public void add(CollisionObject o) {
 			if(!this.collides(o))return;
 			this.objectCount++;
 			if(this.isLeaf() && this.objectCount > this.tree.MAX_COLLISION_ENTITIES && this.currentDepth < this.tree.MAX_DEPTH)this.split(o);
+			else if(this.isBranch()) for(int i = 0; i < 4; i++)this.children.get()[i].add(o);
 			else this.objects.get().add(o);
 		}
 		
@@ -37,6 +52,7 @@ public final class QuadTree {
 			if(!this.collides(o))return;
 			this.objectCount--;
 			this.shake();
+			//System.err.println(this.isLeaf() + " leafy?");
 			if(this.isLeaf())this.objects.get().remove(o);
 			else for(int i = 0; i < 4; i++)this.children.get()[i].remove(o);
 		}
@@ -44,7 +60,13 @@ public final class QuadTree {
 		private void split(CollisionObject o) {
 			this.children = Optional.of(new QuadTreeNode[4]);
 			for(int i = 0; i < 4; i++) {
-				this.children.get()[i] = new QuadTreeNode(tree, currentDepth + 1, new Rect());;//FIXME
+				this.children.get()[i] = new QuadTreeNode(tree, currentDepth + 1,
+				new Rect(
+						this.boundingBox.x + (((float)(i%2)) * 2.0f - 1.0f) * this.boundingBox.width * 0.25f,
+						this.boundingBox.y + (((float)(i/2)) * 2.0f - 1.0f) * this.boundingBox.height * 0.25f,
+						this.boundingBox.width * 0.5f,
+						this.boundingBox.height * 0.5f
+				));
 				this.children.get()[i].add(o);
 			}
 			this.objects.get().forEach(x -> {for(int i = 0; i < 4; i++)this.children.get()[i].add(x);});
@@ -52,11 +74,14 @@ public final class QuadTree {
 		}
 		
 		private void shake() {
-			if(this.objectCount <= this.tree.MAX_COLLISION_ENTITIES && this.isBranch()) {
+			if(this.objectCount < this.tree.MAX_COLLISION_ENTITIES && this.isBranch()) {
 				this.objects = Optional.of(new ArrayList<>());
 				for(int i = 0; i < 4; i++) {
-					ArrayList<CollisionObject> arr = this.children.get()[i].objects.get();
-					arr.forEach(x -> {if(!this.objects.get().contains(x))this.objects.get().add(x);});
+					if(this.children.get()[i].isBranch())this.children.get()[i].shake();
+					if(this.children.get()[i].isLeaf()) {
+						ArrayList<CollisionObject> arr = this.children.get()[i].objects.get();
+						arr.forEach(x -> {if(!this.objects.get().contains(x))this.objects.get().add(x);});
+					}
 				}
 				this.children = Optional.empty();
 			}
@@ -68,6 +93,14 @@ public final class QuadTree {
 		
 		boolean isLeaf() {
 			return this.children.isEmpty();
+		}
+		
+		int getDepth() {
+			if(this.isLeaf())return this.currentDepth;
+			else return Math.max(
+					Math.max(this.children.get()[0].getDepth(), this.children.get()[1].getDepth()),
+					Math.max(this.children.get()[2].getDepth(), this.children.get()[3].getDepth())
+			);
 		}
 		
 	}
@@ -84,8 +117,16 @@ public final class QuadTree {
 		this.root = new QuadTreeNode(this, 1, r);
 	}
 	
+	public boolean singleObjectCollision(CollisionObject o) {
+		return this.root.collisionTest(o);
+	}
+	
 	public void add(CollisionObject o) {
 		this.root.add(o);
+	}
+	
+	public void add(Entity e) {
+		this.add(e.getCollider());
 	}
 	
 	public void remove(CollisionObject o) {
@@ -94,6 +135,10 @@ public final class QuadTree {
 	
 	public QuadTree(Rect r) {
 		this(DEFAULT_MAX_DEPTH, DEFAULT_MAX_COLLISION_ENTITIES, r);
+	}
+	
+	public int getDepth() {
+		return this.root.getDepth();
 	}
 	
 }
