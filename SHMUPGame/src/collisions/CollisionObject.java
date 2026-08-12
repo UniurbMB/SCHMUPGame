@@ -1,11 +1,20 @@
 package collisions;
 
+import engine.DummyEntity;
 import engine.Entity;
 
 public abstract class CollisionObject {
+	
 	public float x, y;
 	protected Entity parent;
-	public abstract boolean isCollidingWith(CollisionObject other);
+	
+	
+	public final boolean isCollidingWith(CollisionObject other) {
+		if(this.collisionTest(other)) {this.parent.collisionEvent(other.parent);return true;}
+		return false;
+	}
+	
+	protected abstract boolean collisionTest(CollisionObject other);
 	
 	public CollisionObject(Entity entity, float x, float y) {
 		this.parent = entity;
@@ -13,7 +22,7 @@ public abstract class CollisionObject {
 	}
 	
 	public CollisionObject(float x, float y) {
-		this.parent = new Entity(this);
+		this.parent = new DummyEntity(this);
 		this.x = x; this.y = y;
 	}
 	

@@ -1,12 +1,12 @@
 package collisions;
 
-import engine.Entity;
+import engine.DummyEntity;
 
 public class Rect extends CollisionObject{
 	
 	public float width, height;
 	
-	public Rect(Entity e, float x, float y, float width, float height) {
+	public Rect(DummyEntity e, float x, float y, float width, float height) {
 		super(e, x, y);
 		this.width = width;
 		this.height = height;
@@ -18,7 +18,7 @@ public class Rect extends CollisionObject{
 		this.height = height;
 	}
 	
-	public Rect(Entity e, float width, float height) {
+	public Rect(DummyEntity e, float width, float height) {
 		this(e, 0.0f, 0.0f, width, height);
 	}
 	
@@ -31,7 +31,7 @@ public class Rect extends CollisionObject{
 	}
 	
 	@Override
-	public boolean isCollidingWith(CollisionObject other) {
+	public boolean collisionTest(CollisionObject other) {
 		if(other == this)return false;
 		if(other instanceof Rect) {
 			Rect t = (Rect)other;
@@ -47,7 +47,7 @@ public class Rect extends CollisionObject{
 					this.parent.y + this.y + this.height/2.0f >=
 					this.parent.y + t.y - t.height/2.0f;
 			return xAxisCheck && yAxisCheck;
-		}else return other.isCollidingWith(this);
+		}else return other.collisionTest(this);
 	}
 
 }

@@ -1,9 +1,10 @@
 package collisions;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Optional;
 
-import engine.Entity;
+import engine.DummyEntity;
 
 public final class QuadTree {
 	
@@ -25,7 +26,7 @@ public final class QuadTree {
 		}
 		
 		private boolean collides(CollisionObject o) {
-			return this.boundingBox.isCollidingWith(o);
+			return this.boundingBox.collisionTest(o);
 		}
 		
 		private boolean collisionTest(CollisionObject o) {
@@ -36,8 +37,19 @@ public final class QuadTree {
 						this.children.get()[2].collisionTest(o) ||
 						this.children.get()[3].collisionTest(o)
 					);
-				else for(int i = 0; i < this.objectCount; i++) if(this.objects.get().get(i).isCollidingWith(o))return true;
+				else for(int i = 0; i < this.objectCount; i++) if(this.objects.get().get(i).collisionTest(o))return true;
 			return false;
+		}
+		
+		private void testAllCollisions() {
+			if(this.isLeaf())this.objects.get().forEach(x -> {
+				this.objects.get().forEach(y->{
+					if(x.collisionTest(y)) {
+						x.parent.collisionEvent(y.parent);
+					}
+				});
+			});
+			else Arrays.asList(this.children.get()).forEach(c -> c.testAllCollisions());
 		}
 		
 		public void add(CollisionObject o) {
@@ -121,11 +133,15 @@ public final class QuadTree {
 		return this.root.collisionTest(o);
 	}
 	
+	public void testAllCollisions() {
+		this.root.testAllCollisions();
+	}
+	
 	public void add(CollisionObject o) {
 		this.root.add(o);
 	}
 	
-	public void add(Entity e) {
+	public void add(DummyEntity e) {
 		this.add(e.getCollider());
 	}
 	

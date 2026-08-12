@@ -1,16 +1,16 @@
 package collisions;
 
-import engine.Entity;
+import engine.DummyEntity;
 
 public class Circle extends CollisionObject{
 	public float radius;
 	
-	public Circle(Entity e, float x, float y, float radius) {
+	public Circle(DummyEntity e, float x, float y, float radius) {
 		super(e, x, y);
 		this.radius = radius;
 	}
 	
-	public Circle(Entity e, float radius) {
+	public Circle(DummyEntity e, float radius) {
 		this(e, 0.0f, 0.0f, radius);
 	}
 	
@@ -24,7 +24,7 @@ public class Circle extends CollisionObject{
 	}
 	
 	@Override
-	public boolean isCollidingWith(CollisionObject other) {
+	public boolean collisionTest(CollisionObject other) {
 		if(other instanceof Circle) {
 			Circle c = (Circle)other;
 			float dx = this.x - c.x;
@@ -36,9 +36,9 @@ public class Circle extends CollisionObject{
 				Math.clamp(this.x, r.x - r.width/2.0f, r.x + r.width/2.0f),
 				Math.clamp(this.y, r.y - r.height/2.0f, r.y + r.height/2.0f)
 			);
-			return p.isCollidingWith(this);
+			return p.collisionTest(this);
 		}
-		return other.isCollidingWith(this);
+		return other.collisionTest(this);
 	}
 
 }

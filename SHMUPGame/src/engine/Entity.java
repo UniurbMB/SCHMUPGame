@@ -3,7 +3,7 @@ package engine;
 import collisions.CollisionObject;
 import rendering.RenderObject;
 
-public class Entity {
+public abstract class Entity implements Updatable{
 	private CollisionObject collider;
 	private RenderObject r;
 	public float x, y;
@@ -38,5 +38,12 @@ public class Entity {
 	public CollisionObject getCollider() {
 		return this.collider;
 	}
+	
+	public void collisionEvent(Entity other) {
+		System.out.println(this + " is colliding with " + other);
+	}
+
+	@Override
+	public abstract void update(float dt);
 	
 }

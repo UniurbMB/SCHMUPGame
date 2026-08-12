@@ -1,10 +1,10 @@
 package collisions;
 
-import engine.Entity;
+import engine.DummyEntity;
 
 public class Point extends CollisionObject{
 
-	public Point(Entity e, float x, float y) {
+	public Point(DummyEntity e, float x, float y) {
 		super(e, x, y);
 	}
 	
@@ -12,7 +12,7 @@ public class Point extends CollisionObject{
 		super(x, y);
 	}
 	
-	public Point(Entity e) {
+	public Point(DummyEntity e) {
 		super(e, 0, 0);
 	}
 	
@@ -21,7 +21,7 @@ public class Point extends CollisionObject{
 	}
 	
 	@Override
-	public boolean isCollidingWith(CollisionObject other) {
+	public boolean collisionTest(CollisionObject other) {
 		if(other instanceof Point) {
 			return this.x == other.x && this.y == other.y;
 		}else if(other instanceof Rect) {
