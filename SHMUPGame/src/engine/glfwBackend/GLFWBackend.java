@@ -35,6 +35,8 @@ public class GLFWBackend {
 	public boolean shouldClose() {return this.w.shouldClose();}
 	
 	public void destroy() {
+		Sprite.destroy();
+		Shader.defaultShader.destroy();
 		w.destroy();
 	}
 }

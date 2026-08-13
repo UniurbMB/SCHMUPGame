@@ -1,6 +1,7 @@
 package engine;
 
 import collisions.CollisionObject;
+import collisions.EmptyCollider;
 import rendering.RenderObject;
 
 public class DummyEntity extends Entity{
@@ -15,6 +16,10 @@ public class DummyEntity extends Entity{
 
 	public DummyEntity(CollisionObject collider) {
 		super(collider);
+	}
+
+	public DummyEntity() {
+		super(new EmptyCollider());
 	}
 
 	@Override

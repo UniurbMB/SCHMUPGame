@@ -3,10 +3,11 @@ package collisions;
 import engine.DummyEntity;
 
 public class Circle extends CollisionObject{
-	public float radius;
+	private float radius;
 	
 	public Circle(DummyEntity e, float x, float y, float radius) {
 		super(e, x, y);
+		this.validate(radius);
 		this.radius = radius;
 	}
 	
@@ -16,6 +17,7 @@ public class Circle extends CollisionObject{
 	
 	public Circle(float x, float y, float radius) {
 		super(x, y);
+		this.validate(radius);
 		this.radius = radius;
 	}
 	
@@ -27,18 +29,21 @@ public class Circle extends CollisionObject{
 	public boolean collisionTest(CollisionObject other) {
 		if(other instanceof Circle) {
 			Circle c = (Circle)other;
-			float dx = this.x - c.x;
-			float dy = this.y - c.y;
+			float dx = (this.parent.x + this.x) - (c.parent.x + c.x);
+			float dy = (this.parent.y + this.y) - (c.parent.y + c.y);
 			return dx * dx + dy * dy <= (this.radius + c.radius) * (this.radius + c.radius);
 		}else if(other instanceof Rect) {
 			Rect r = (Rect)other;
 			Point p = new Point(
-				Math.clamp(this.x, r.x - r.width/2.0f, r.x + r.width/2.0f),
-				Math.clamp(this.y, r.y - r.height/2.0f, r.y + r.height/2.0f)
+				Math.clamp(this.parent.x + this.x, r.parent.x + r.x - r.getWidth(), r.parent.x + r.x + r.getWidth()),
+				Math.clamp(this.parent.y + this.y, r.parent.y + r.y - r.getHeight(), r.parent.y + r.y + r.getHeight())
 			);
 			return p.collisionTest(this);
 		}
 		return other.collisionTest(this);
 	}
+	
+	public float getRadius() {return this.radius;}
+	public void setRadius(float radius) {this.validate(radius);this.radius = radius;}
 
 }

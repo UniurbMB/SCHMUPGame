@@ -19,6 +19,7 @@ public class Game implements Model{
 		this.t = t;
 		this.lastTime = 0;
 		this.term = term;
+		s.init();
 	}
 	
 	@Override
@@ -55,5 +56,7 @@ public class Game implements Model{
 	public void terminate() {
 		this.term.terminate();
 	}
+	
+	public View getView() {return this.v;}
 
 }

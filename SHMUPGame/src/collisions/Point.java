@@ -23,18 +23,19 @@ public class Point extends CollisionObject{
 	@Override
 	public boolean collisionTest(CollisionObject other) {
 		if(other instanceof Point) {
-			return this.x == other.x && this.y == other.y;
+			return 	this.parent.x + this.x == other.parent.x + other.x &&
+					this.parent.y + this.y == other.parent.y + other.y;
 		}else if(other instanceof Rect) {
 			Rect r = (Rect)other;
-			return 	this.x >= r.x - r.width / 2.0f &&
-					this.x <= r.x + r.width / 2.0f &&
-					this.y >= r.y - r.height / 2.0f &&
-					this.y <= r.y + r.height / 2.0f;
+			return 	this.parent.x + this.x >= r.parent.x + r.x - r.getWidth() &&
+					this.parent.x + this.x <= r.parent.x + r.x + r.getWidth() &&
+					this.parent.y + this.y >= r.parent.y + r.y - r.getHeight()&&
+					this.parent.y + this.y <= r.parent.y + r.y + r.getHeight();
 		}else if(other instanceof Circle) {
 			Circle c = (Circle)other;
-			float dx = this.x - c.x;
-			float dy = this.y - c.y;
-			return dx * dx + dy * dy <= c.radius * c.radius;
+			float dx = (this.parent.x + this.x) - (c.parent.x + c.x);
+			float dy = (this.parent.y + this.y) - (c.parent.y + c.y);
+			return dx * dx + dy * dy <= c.getRadius() * c.getRadius();
 		}else return false;
 	}
 	

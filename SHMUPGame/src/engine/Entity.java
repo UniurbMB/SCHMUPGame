@@ -1,11 +1,13 @@
 package engine;
 
 import collisions.CollisionObject;
+import rendering.EmptyRenderObject;
 import rendering.RenderObject;
 
 public abstract class Entity implements Updatable{
 	private CollisionObject collider;
 	private RenderObject r;
+	public boolean visible = true;
 	public float x, y;
 	
 	public Entity(float x, float y, CollisionObject collider, RenderObject r) {
@@ -21,9 +23,7 @@ public abstract class Entity implements Updatable{
 	}
 	
 	public Entity(CollisionObject collider) {
-		this.x = 0.0f; this.y = 0.0f;
-		this.collider = collider;
-		this.r = null;
+		this(0, 0, collider, new EmptyRenderObject());
 	}
 	
 	public boolean isCollidingWith(Entity e) {
@@ -35,14 +35,19 @@ public abstract class Entity implements Updatable{
 		return this.collider.isCollidingWith(o);
 	}
 
-	public CollisionObject getCollider() {
-		return this.collider;
+	public final CollisionObject getCollider() {return this.collider;}
+	public final RenderObject getRenderObject() {return this.r;}
+	public final float getX() {return this.x;}
+	public final float getY() {return this.y;}
+
+	public void collisionEvent(Entity other) {
+		//System.out.println(this + " is colliding with " + other);
 	}
 	
-	public void collisionEvent(Entity other) {
-		System.out.println(this + " is colliding with " + other);
+	public final void render() {
+		if(this.visible)this.r.render();
 	}
-
+	
 	@Override
 	public abstract void update(float dt);
 	

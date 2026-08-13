@@ -1,19 +1,25 @@
 package collisions;
 
+import org.joml.Vector2f;
+
 import engine.DummyEntity;
 
 public class Rect extends CollisionObject{
 	
-	public float width, height;
+	private float width, height;
 	
 	public Rect(DummyEntity e, float x, float y, float width, float height) {
 		super(e, x, y);
+		this.validate(width);
+		this.validate(height);
 		this.width = width;
 		this.height = height;
 	}
 	
 	public Rect(float x, float y, float width, float height) {
 		super(x, y);
+		this.validate(width);
+		this.validate(height);
 		this.width = width;
 		this.height = height;
 	}
@@ -35,19 +41,19 @@ public class Rect extends CollisionObject{
 		if(other == this)return false;
 		if(other instanceof Rect) {
 			Rect t = (Rect)other;
-			boolean xAxisCheck = this.parent.x + this.x - this.width/2.0f <=
-					t.parent.x + t.x + t.width/2.0f
-					&&
-					this.parent.x + this.x + this.width/2.0f >=
-					t.parent.x + t.x - t.width/2.0f;
-					
-			boolean yAxisCheck = this.parent.y + this.y - this.height/2.0f <=
-					t.parent.y + t.y + t.height/2.0f
-					&&
-					this.parent.y + this.y + this.height/2.0f >=
-					this.parent.y + t.y - t.height/2.0f;
-			return xAxisCheck && yAxisCheck;
+			Point p = new Point(
+					Math.clamp(t.parent.x + t.x, this.parent.x + this.x - this.width, this.parent.x + this.x + this.width),
+					Math.clamp(t.parent.y + t.y, this.parent.y + this.y - this.height, this.parent.y + this.y + this.height)
+				);
+			return p.isCollidingWith(t);
 		}else return other.collisionTest(this);
 	}
+	
+	public float getWidth() {return this.width;}
+	public float getHeight() {return this.height;}
+	public Vector2f getSize() {return new Vector2f(this.width, this.height);}
+	public void setWidth(float width) {this.validate(width);this.width = width;}
+	public void setHeight(float height) {this.validate(height);this.height = height;}
+	public void setSize(Vector2f size) {this.setWidth(size.x);this.setHeight(size.y);}
 
 }

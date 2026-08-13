@@ -2,6 +2,7 @@ package engine.glfwBackend;
 
 import static org.lwjgl.glfw.GLFW.GLFW_CONTEXT_VERSION_MAJOR;
 import static org.lwjgl.glfw.GLFW.GLFW_CONTEXT_VERSION_MINOR;
+import static org.lwjgl.glfw.GLFW.GLFW_DONT_CARE;
 import static org.lwjgl.glfw.GLFW.GLFW_FALSE;
 import static org.lwjgl.glfw.GLFW.GLFW_OPENGL_CORE_PROFILE;
 import static org.lwjgl.glfw.GLFW.GLFW_OPENGL_PROFILE;
@@ -22,6 +23,7 @@ import static org.lwjgl.glfw.GLFW.glfwSetFramebufferSizeCallback;
 import static org.lwjgl.glfw.GLFW.glfwSetKeyCallback;
 import static org.lwjgl.glfw.GLFW.glfwSetMouseButtonCallback;
 import static org.lwjgl.glfw.GLFW.glfwSetScrollCallback;
+import static org.lwjgl.glfw.GLFW.glfwSetWindowMonitor;
 import static org.lwjgl.glfw.GLFW.glfwShowWindow;
 import static org.lwjgl.glfw.GLFW.glfwSwapBuffers;
 import static org.lwjgl.glfw.GLFW.glfwWindowHint;
@@ -35,9 +37,12 @@ import static org.lwjgl.openal.ALC10.alcOpenDevice;
 import static org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT;
 import static org.lwjgl.opengl.GL11.glClear;
 import static org.lwjgl.opengl.GL11.glClearColor;
+import static org.lwjgl.opengl.GL11.glViewport;
 import static org.lwjgl.system.MemoryUtil.NULL;
 
 import java.nio.IntBuffer;
+import java.util.ArrayList;
+import java.util.function.BiConsumer;
 
 import org.joml.Matrix4f;
 import org.lwjgl.BufferUtils;
@@ -48,17 +53,25 @@ import org.lwjgl.openal.ALCCapabilities;
 import org.lwjgl.openal.ALCapabilities;
 import org.lwjgl.opengl.GL;
 
+import engine.Frame;
 import engine.View;
 
 public class Window implements View {
 	
-	private final int WINDOW_WIDTH;
-	private final int WINDOW_HEIGHT;
+	private interface WindowResizeEvent{
+		public void invoke(int width, int height);
+	}
+	
+	private ArrayList<WindowResizeEvent> resizeEvents = new ArrayList<>();
+	public final int WINDOW_WIDTH;
+	public final int WINDOW_HEIGHT;
+	private int windowWidth, windowHeight;
 	private final String WINDOW_TITLE;
 	private long window;
 	private boolean fullScreen;
 	private final int WINDOW_FULL_SCREEN_WIDTH;
 	private final int WINDOW_FULL_SCREEN_HEIGHT;
+	private float r, g, b;
 	
 	private long audioContext;
 	private long audioDevice;
@@ -66,8 +79,13 @@ public class Window implements View {
 	public Window(int width, int height, String title, boolean resizable, boolean fullScreen) {
 		this.WINDOW_WIDTH = width;
 		this.WINDOW_HEIGHT = height;
+		this.windowWidth = width;
+		this.windowHeight = height;
 		this.WINDOW_TITLE = title;
 		this.fullScreen = fullScreen;
+		this.r = 0.25f;
+		this.g = 0.25f;
+		this.b = 0.25f;
 		
 		GLFWErrorCallback.createPrint(System.err).set();
 		
@@ -125,6 +143,13 @@ public class Window implements View {
 		IntBuffer h = BufferUtils.createIntBuffer(1);
 		glfwGetWindowSize(window, w, h);
 		
+		glfwSetFramebufferSizeCallback(window, (window, newWidth, newHeight) -> {
+			glViewport(0, 0, newWidth, newHeight);
+			this.windowWidth = newWidth;
+			this.windowHeight = newHeight;
+			this.resizeEvents.forEach(e -> e.invoke(newWidth, newHeight));
+		});
+		
 	}
 	
 	public Window(int width, int height, String title, boolean fullScreen) {
@@ -138,7 +163,7 @@ public class Window implements View {
 	@Override
 	public void render() {
 		glfwSwapBuffers(window);
-		glClearColor(0.25f, 0.25f, 0.25f, 1.0f);
+		glClearColor(r, g, b, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 	}
 	
@@ -160,5 +185,68 @@ public class Window implements View {
 		alcCloseDevice(this.audioDevice);
 		glfwSetErrorCallback(null).free();
 	}
+	
+	@Override
+	public void setClearColor(float r, float g, float b) {
+		this.validateInRange(r, 0.0f, 1.0f);
+		this.validateInRange(g, 0.0f, 1.0f);
+		this.validateInRange(b, 0.0f, 1.0f);
+		this.r = r; this.g = g; this.b = b;
+	}
+	
+	private void validateInRange(float n, float minVal, float maxVal) {
+		if(minVal >= maxVal)throw new IllegalArgumentException("The minVal must be smaller than maxVal!");
+		if(n < minVal || n > maxVal)
+			throw new IllegalArgumentException("The provided " + n + " must stay within " + minVal + " - " + maxVal + " range!");
+	}
+
+	@Override
+	public Frame newFrame(int pixelWidth, int pixelHeight,
+			float scale, float percentagePadding,
+			float r, float g, float b) {
+		this.validateInRange(percentagePadding, 0.0f, 1.0f);
+		this.validateInRange(r, 0.0f, 1.0f);
+		this.validateInRange(g, 0.0f, 1.0f);
+		this.validateInRange(b, 0.0f, 1.0f);
+		if(pixelWidth < 0)throw new IllegalArgumentException("Width of a frame must be positive!");
+		if(pixelHeight < 0)throw new IllegalArgumentException("Height of a frame must be positive!");
+		final float widthToHeightRatio = (pixelHeight==0)?0.0f:((float)pixelWidth)/((float)pixelHeight);
+		
+		GlfwFrame frame = new GlfwFrame(this, pixelWidth, pixelHeight, 1, 1, scale, r, g, b);
+		
+		WindowResizeEvent e = (w, h) -> {
+			float ratio = ((float)w) / ((float)h);
+			if(widthToHeightRatio < ratio) {
+				frame.setSize((1.0f - percentagePadding) * (1.0f / ratio), 1.0f - percentagePadding);
+			}else {
+				frame.setSize(1.0f - percentagePadding, (1.0f - percentagePadding) * (ratio));
+			}
+		};
+		this.resizeEvents.add(e);
+		e.invoke(this.windowWidth, this.windowHeight);
+		
+		return frame;
+	}
+	
+	public void setFullScreen(boolean fullScreen) {
+		this.fullScreen = fullScreen;
+		if(fullScreen) {
+			glfwSetWindowMonitor(window, glfwGetPrimaryMonitor(),
+					0, 0,
+					this.WINDOW_FULL_SCREEN_WIDTH, 
+					this.WINDOW_FULL_SCREEN_HEIGHT,
+					GLFW_DONT_CARE);
+		}else {
+			glfwSetWindowMonitor(window, 0,
+					this.WINDOW_FULL_SCREEN_WIDTH/4,
+					this.WINDOW_FULL_SCREEN_HEIGHT/4,
+					this.WINDOW_FULL_SCREEN_WIDTH/2,
+					this.WINDOW_FULL_SCREEN_HEIGHT/2,
+					GLFW_DONT_CARE);
+		}
+	}
+	
+	public int getWindowWidth() {return this.windowWidth;}
+	public int getWindowHeight() {return this.windowHeight;}
 
 }

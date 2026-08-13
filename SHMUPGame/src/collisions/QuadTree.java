@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Optional;
 
 import engine.DummyEntity;
+import engine.Entity;
 
 public final class QuadTree {
 	
@@ -64,7 +65,6 @@ public final class QuadTree {
 			if(!this.collides(o))return;
 			this.objectCount--;
 			this.shake();
-			//System.err.println(this.isLeaf() + " leafy?");
 			if(this.isLeaf())this.objects.get().remove(o);
 			else for(int i = 0; i < 4; i++)this.children.get()[i].remove(o);
 		}
@@ -74,10 +74,10 @@ public final class QuadTree {
 			for(int i = 0; i < 4; i++) {
 				this.children.get()[i] = new QuadTreeNode(tree, currentDepth + 1,
 				new Rect(
-						this.boundingBox.x + (((float)(i%2)) * 2.0f - 1.0f) * this.boundingBox.width * 0.25f,
-						this.boundingBox.y + (((float)(i/2)) * 2.0f - 1.0f) * this.boundingBox.height * 0.25f,
-						this.boundingBox.width * 0.5f,
-						this.boundingBox.height * 0.5f
+						this.boundingBox.x + (((float)(i%2)) * 2.0f - 1.0f) * this.boundingBox.getWidth() * 0.5f,
+						this.boundingBox.y + (((float)(i/2)) * 2.0f - 1.0f) * this.boundingBox.getHeight() * 0.5f,
+						this.boundingBox.getWidth() * 0.5f,
+						this.boundingBox.getHeight() * 0.5f
 				));
 				this.children.get()[i].add(o);
 			}
@@ -86,7 +86,7 @@ public final class QuadTree {
 		}
 		
 		private void shake() {
-			if(this.objectCount < this.tree.MAX_COLLISION_ENTITIES && this.isBranch()) {
+			if(this.objectCount <= this.tree.MAX_COLLISION_ENTITIES && this.isBranch()) {
 				this.objects = Optional.of(new ArrayList<>());
 				for(int i = 0; i < 4; i++) {
 					if(this.children.get()[i].isBranch())this.children.get()[i].shake();
@@ -129,32 +129,18 @@ public final class QuadTree {
 		this.root = new QuadTreeNode(this, 1, r);
 	}
 	
-	public boolean singleObjectCollision(CollisionObject o) {
-		return this.root.collisionTest(o);
-	}
+	public boolean singleObjectCollision(CollisionObject o) {return this.root.collisionTest(o);}
+	public void testAllCollisions() {this.root.testAllCollisions();}
 	
-	public void testAllCollisions() {
-		this.root.testAllCollisions();
-	}
+	public void add(CollisionObject o) {this.root.add(o);}
+	public void add(Entity e) {this.add(e.getCollider());}
 	
-	public void add(CollisionObject o) {
-		this.root.add(o);
-	}
+	public void remove(CollisionObject o) {this.root.remove(o);}
+	public void remove(Entity e) {this.remove(e.getCollider());}
 	
-	public void add(DummyEntity e) {
-		this.add(e.getCollider());
-	}
+	public QuadTree(Rect r) {this(DEFAULT_MAX_DEPTH, DEFAULT_MAX_COLLISION_ENTITIES, r);}
 	
-	public void remove(CollisionObject o) {
-		this.root.remove(o);
-	}
-	
-	public QuadTree(Rect r) {
-		this(DEFAULT_MAX_DEPTH, DEFAULT_MAX_COLLISION_ENTITIES, r);
-	}
-	
-	public int getDepth() {
-		return this.root.getDepth();
-	}
+	public int getDepth() {return this.root.getDepth();}
+	public int getObjectCount() {return this.root.objectCount;}
 	
 }

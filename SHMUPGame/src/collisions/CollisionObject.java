@@ -33,4 +33,9 @@ public abstract class CollisionObject {
 	public final void setEntity(Entity entity) {
 		this.parent = entity;
 	}
+	
+	protected final void validate(float in) {
+		if(in < 0.0f)throw new IllegalArgumentException(in + " must be a positive value!");
+	}
+	
 }

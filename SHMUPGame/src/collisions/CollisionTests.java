@@ -1,5 +1,6 @@
 package collisions;
 
+import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,11 @@ class CollisionTests {
 		assertFalse(e3.isCollidingWith(e1));
 		DummyEntity e4 = new DummyEntity(new Rect(-1.0f, -1.0f, 1.0f, 1.0f));
 		assert(e1.isCollidingWith(e4));
+		
+		Rect r1 = new Rect(-0.5f, 0, 0.25f, 0.25f);
+		Rect r2 = new Rect(0.5f, 0, 0.25f, 0.25f);
+		assertFalse(r1.isCollidingWith(r2));
+		
 	}
 	
 	@Test
@@ -40,39 +46,41 @@ class CollisionTests {
 		Rect r = new Rect(0, 0, 1, 1);
 		Point p = new Point(0.5f, 0.5f);
 		assert(p.collisionTest(r));
-		p.x = -0.5f;
+		p.x = -1.0f;
 		assert(p.collisionTest(r));
-		p.x = 0.75f;
+		p.x = 1.06125f;
 		assertFalse(p.collisionTest(r));
 	}
 	
 	@Test
 	void RectTreeTest() {
 		QuadTree t = new QuadTree(8, 2, new Rect());
-		Rect r1 = new Rect(-0.5f, -0.5f, 0.5f, 0.5f);
-		t.add(r1);
-		Rect r2 = new Rect(0.5f, 0.5f, 0.5f, 0.5f);
-		t.add(r2);
-		assertFalse(r1.collisionTest(r2));
-		assertFalse(t.singleObjectCollision(r2));
-		Rect r3 = new Rect(0.5f, -0.5f, 0.25f, 0.25f);
+		Rect r1 = new Rect(-0.5f, 0, 0.25f, 0.25f);
+		Rect r2 = new Rect(0.5f, 0, 0.25f, 0.25f);
+		t.add(r1); t.add(r2);
+		assertFalse(r1.isCollidingWith(r2));
+		assertFalse(t.singleObjectCollision(r1));
+		assertEquals(t.getDepth(), 1);
+		Rect r3 = new Rect(-0.5f, 0, 0.25f, 0.25f);
+		assert(r1.isCollidingWith(r3));
 		t.add(r3);
-		Rect r4 = new Rect(-0.5f, -0.5f, 0.25f, 0.25f);
-		assert(r1.collisionTest(r4));
-		assert(t.singleObjectCollision(r4));
-		assertEquals(t.getDepth(), 2);
-		Rect r5 = new Rect(0.0f, 0.0f, 0.125f, 0.125f);
-		t.add(r5);
-		Rect r6 = new Rect(0, 0, 0.125f, 0.125f);
-		t.add(r6);
-		Rect r7 = new Rect(0, 0, 0.125f, 0.125f);
-		t.add(r7);
-		assertEquals(t.getDepth(), 8);
-		t.remove(r7);
-		assertEquals(t.getDepth(), 8);
-		t.remove(r6);
-		t.remove(r5);
-		assertEquals(t.getDepth(), 2);
+		assert(t.singleObjectCollision(r3));
+		assertEquals(2, t.getDepth());
+		assertFalse(r3.isCollidingWith(r2));
+		Rect r4 = new Rect(-0.5f, 0, 0.25f, 0.25f);
+		t.add(r4);
+		assertEquals(8, t.getDepth());
+		t.remove(r4);
+		assertEquals(2, t.getDepth());
+		t.remove(r3);
+		assertEquals(1, t.getDepth());
+		assertEquals(2, t.getObjectCount());
+	}
+	
+	@Test
+	void ExceptionTests() {
+		assertThrows(IllegalArgumentException.class, () -> {new Rect(0, 0, -1.0f, 0);});
+		assertThrows(IllegalArgumentException.class, () -> {new Circle(0, 0, -1.0f);});
 	}
 
 }
