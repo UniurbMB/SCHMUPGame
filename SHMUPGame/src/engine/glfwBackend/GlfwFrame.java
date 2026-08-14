@@ -5,13 +5,15 @@ import static org.lwjgl.opengl.GL33.*;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 
+import org.joml.Matrix4f;
+
 import engine.Entity;
 import engine.Frame;
 import rendering.RenderObject;
 
 public class GlfwFrame extends Sprite implements Frame{
 	
-	private ArrayList<RenderObject> objectsToRender = new ArrayList<>();
+	private ArrayList<Entity> objectsToRender = new ArrayList<>();
 	private static ArrayList<GlfwFrame> frames = new ArrayList<>();
 	private int textureId;
 	private int frameBufferId;
@@ -61,15 +63,17 @@ public class GlfwFrame extends Sprite implements Frame{
 		this(w, pixelWidth, pixelHeight, 1);
 	}
 	
-	public void render() {
+	public void render(Matrix4f projection) {
 		float tr = this.r;
 		float tg = this.g;
 		float tb = this.b;
 		this.r = 1; this.g = 1; this.b = 1;
 		super.textureId = this.textureId;
-		super.render();
+		super.render(projection);
 		this.r = tr; this.g = tg; this.b = tb;
 	}
+	
+	public void render() {this.render(new Matrix4f());}
 	
 	public void draw() {
 		glBindFramebuffer(GL_FRAMEBUFFER, this.frameBufferId);
@@ -79,7 +83,12 @@ public class GlfwFrame extends Sprite implements Frame{
 		float t = RenderObject.scale;
 		RenderObject.scale = this.scale;
 		
-		this.objectsToRender.forEach(o -> o.render());
+		float ratio = ((float)this.pixelWidth) / ((float)this.pixelHeight);
+		Matrix4f projection = new Matrix4f();
+		if(ratio >= 1.0f)projection.scale(1.0f/ratio, 1.0f, 1.0f);
+		else projection.scale(1.0f, ratio, 1.0f);
+		
+		this.objectsToRender.forEach(o -> o.render(projection));
 		
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		glViewport(0, 0, this.w.getWindowWidth(), this.w.getWindowHeight());
@@ -94,13 +103,10 @@ public class GlfwFrame extends Sprite implements Frame{
 	}
 
 	@Override
-	public void associate(Entity e) {this.associate(e.getRenderObject());}
+	public void associate(Entity e) {this.objectsToRender.add(e);}
 
 	@Override
-	public void associate(RenderObject r) {
-		this.objectsToRender.add(r);
-		//System.out.print(r + "\n" + this.objectsToRender.size());
-	}
+	public void associate(RenderObject r) {this.associate(r.getEntity());}
 	
 	public void destroyThis() {
 		glDeleteTextures(this.textureId);
@@ -111,6 +117,13 @@ public class GlfwFrame extends Sprite implements Frame{
 	static void destroy() {
 		GlfwFrame.frames.forEach(f -> {glDeleteTextures(f.textureId);glDeleteFramebuffers(f.frameBufferId);});
 		GlfwFrame.frames.clear();
+	}
+
+	@Override
+	public Frame newSubFrame(int pixelWidth, int pixelHeight, float scale, float x, float y, float width, float height,
+			float r, float g, float b) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 	
 }

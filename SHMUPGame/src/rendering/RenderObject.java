@@ -1,5 +1,7 @@
 package rendering;
 
+import org.joml.Matrix4f;
+
 import engine.Entity;
 
 public abstract class RenderObject {
@@ -23,6 +25,7 @@ public abstract class RenderObject {
 	}
 	
 	public abstract void render();
+	public void render(Matrix4f projection) {this.render();}
 
 	public void setEntity(Entity entity) {this.parent = entity;}
 	

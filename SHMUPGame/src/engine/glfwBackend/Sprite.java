@@ -124,8 +124,7 @@ public class Sprite extends RenderObject {
 	
 	
 	
-	@Override
-	public void render() {
+	public void render(Matrix4f projection) {
 		Sprite.shader.use();
 		glBindBuffer(GL_ARRAY_BUFFER, vbo);
 		glBindVertexArray(vao);
@@ -135,9 +134,11 @@ public class Sprite extends RenderObject {
 		FloatBuffer fb = BufferUtils.createFloatBuffer(16);
 		
 		new Matrix4f()
+		.mul(projection)
 		.scale(RenderObject.scale)
 		.translate(new Vector3f(this.parent.x, this.parent.y, 0.0f))
 		.scale(new Vector3f(this.width, this.height, 1.0f))
+		
 		.get(fb);
 		
 		glUniformMatrix4fv(transformPos, false, fb);
@@ -146,6 +147,9 @@ public class Sprite extends RenderObject {
 		glBindVertexArray(0);
 		
 	}
+	
+	@Override
+	public void render() {this.render(new Matrix4f());}
 	
 	public void setColor(float r, float g, float b) {
 		if(r < 0.0f || r > 1.0f)throw new IllegalArgumentException("Red must be in range of 0.0f - 1.0f!");

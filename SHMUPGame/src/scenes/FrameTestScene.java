@@ -17,8 +17,8 @@ public class FrameTestScene extends Scene{
 	@Override
 	public void init() {
 		Window w  = (Window)this.game.getView();
-		f = (GlfwFrame)w.newFrame(1000, 1000, 1.0f, 0.125f, 0.125f, 0.125f, 0.125f);
-		e1 = new DummyEntity(new EmptyCollider(), Sprite.newOrDefault("res/bullet.png"));
+		f = (GlfwFrame)w.newFrame(1000, 1500, 0.5f, 0.125f, 0.125f, 0.125f, 0.125f);
+		e1 = new DummyEntity(new EmptyCollider(), Sprite.newOrDefault("res/enemyBullet.png"));
 		//((Sprite)e1.getRenderObject()).setColor(0, 1, 0);
 		e1.getRenderObject().setSize(0.25f, 0.25f);
 		e2 = new DummyEntity(new EmptyCollider(), new Sprite(0.125f, 0.125f));

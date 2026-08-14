@@ -1,5 +1,7 @@
 package engine;
 
+import org.joml.Matrix4f;
+
 import collisions.CollisionObject;
 import rendering.EmptyRenderObject;
 import rendering.RenderObject;
@@ -44,11 +46,11 @@ public abstract class Entity implements Updatable{
 		//System.out.println(this + " is colliding with " + other);
 	}
 	
-	public final void render() {
-		if(this.visible)this.r.render();
-	}
+	public final void render() {if(this.visible)this.r.render();}
 	
 	@Override
 	public abstract void update(float dt);
+
+	public final void render(Matrix4f projection) {if(this.visible)this.r.render(projection);}
 	
 }

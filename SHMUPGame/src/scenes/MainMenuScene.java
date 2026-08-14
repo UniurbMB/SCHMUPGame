@@ -1,83 +1,110 @@
 package scenes;
 
-import collisions.Circle;
-import collisions.QuadTree;
-import collisions.Rect;
+import collisions.EmptyCollider;
 import engine.ControllerEventsInterface;
 import engine.DummyEntity;
 import engine.Entity;
+import engine.Frame;
 import engine.Scene;
 import engine.VirtualControllerEvent;
 import engine.glfwBackend.Sprite;
 
 public class MainMenuScene extends Scene{
-
-	float SPEED = 1.0f;
-	Entity e, e2, e3, e4;
-	QuadTree t;
+	
+	enum menuState {PLAY, HELP, EXIT};
+	Frame menuFrame;
+	menuState state = menuState.PLAY;
+	Entity play, help, exit, instructions, mainMenu;
+	ControllerEventsInterface events;
 	
 	@Override
 	public void init() {
-		t = new QuadTree(8, 2, new Rect());
 		
-		this.e = new DummyEntity(new Rect(0.25f, 0.25f), new Sprite());
-		e.getRenderObject().setSize(0.25f, 0.25f);
+		this.events = this.game.pollEvents();
 		
-		this.e.y = 0.75f;
+		menuFrame = this.game.getView().newFrame(1000, 1000, 1.0f, 0.0306125f, 0.125f, 0.125f, 0.125f);
 		
-		this.e2 = new DummyEntity(new Rect(0.25f, 0.25f), new Sprite());
-		//this.e2 = new DummyEntity(new Circle(0.125f), new Sprite());
-		e2.getRenderObject().setSize(0.25f, 0.25f);
-		e2.x = -0.5f;
-		t.add(e2);
+		play = new DummyEntity(new EmptyCollider(), Sprite.newOrDefault("res/playButton.png"));
+		play.getRenderObject().setSize(0.25f, 0.125f);
+		menuFrame.associate(play);
 		
-		this.e3 = new DummyEntity(new Circle(0.25f), Sprite.newOrDefault("res/bullet.png"));
-		e3.getRenderObject().setSize(0.25f, 0.25f);
-		e3.x = 0.5f;
-		t.add(e3);
+		help = new DummyEntity(new EmptyCollider(), Sprite.newOrDefault("res/helpButton.png"));
+		help.visible = false;
+		help.getRenderObject().setSize(0.25f, 0.125f);
+		menuFrame.associate(help);
 		
-		this.e4 = new DummyEntity(new Rect(0.125f, 0.125f), new Sprite());
-		e4.getRenderObject().setSize(0.125f, 0.125f);
-		e4.y = -0.5f;
-		t.add(e4);
+		exit = new DummyEntity(new EmptyCollider(), Sprite.newOrDefault("res/exitButton.png"));
+		exit.visible = false;
+		exit.getRenderObject().setSize(0.25f, 0.125f);
+		menuFrame.associate(exit);
+		
+		mainMenu = new DummyEntity(new EmptyCollider(), Sprite.newOrDefault("res/mainMenu.png"));
+		mainMenu.getRenderObject().setSize(0.75f, 0.25f);
+		mainMenu.y = 0.75f;
+		menuFrame.associate(mainMenu);
+		
+		instructions = new DummyEntity(new EmptyCollider(), Sprite.newOrDefault("res/menuHelp.png"));
+		instructions.y = -0.75f;
+		instructions.getRenderObject().setSize(0.975f, 0.25f);
+		menuFrame.associate(instructions);
+
 	}
 	
 	@Override
 	public void update(float dt) {
-		e.render();
-		e2.render();
-		e3.render();
-		e4.render();
 		
-		//if(e.isCollidingWith(e2))((Sprite)e.getRenderObject()).setColor(1, 0, 0);
-		//else ((Sprite)e.getRenderObject()).setColor(1, 1, 1);
+		this.game.pollEvents();
 		
-		if(t.singleObjectCollision(e.getCollider()))((Sprite)e.getRenderObject()).setColor(1, 0, 0);
-		else ((Sprite)e.getRenderObject()).setColor(1, 1, 1);
+		play.visible = false;
+		help.visible = false;
+		exit.visible = false;
 		
-		ControllerEventsInterface events = this.game.pollEvents();
-		if(events.isTapped(VirtualControllerEvent.V_ESC)) {
-			game.terminate();
+		switch(this.state) {
+		case menuState.PLAY:
+			play.visible = true; break;
+		case menuState.HELP:
+			help.visible = true; break;
+		case menuState.EXIT:
+			exit.visible = true; break;
 		}
-		//if(events.isHeld(VirtualControllerEvent.V_KEY_DOWN)) {
-		//	System.out.println("Nice!");
-		//}
-		//if(events.isTapped(VirtualControllerEvent.V_KEY_UP)) {
-		//	if(events.isHeld(VirtualControllerEvent.V_SHIFT))System.out.println("WAOW");
-		//	else System.out.println("waow");
-		//}
-		if(events.isHeld(VirtualControllerEvent.V_KEY_LEFT)) {
-			this.e.x -= SPEED * dt;
+		
+		if(this.events.isTapped(VirtualControllerEvent.V_ESC)) {
+			this.game.terminate();
 		}
-		if(events.isHeld(VirtualControllerEvent.V_KEY_RIGHT)) {
-			this.e.x += SPEED * dt;
+		
+		if(this.events.isTapped(VirtualControllerEvent.V_SHOOT)) {
+			switch(this.state) {
+			case menuState.HELP:
+				this.game.changeScene(new HelpScene()); break;
+			case menuState.EXIT:
+				this.game.terminate(); break;
+			default:
+			}
 		}
-		if(events.isHeld(VirtualControllerEvent.V_KEY_UP)) {
-			this.e.y += SPEED * dt;
+		
+		if(this.events.isTapped(VirtualControllerEvent.V_KEY_RIGHT)) {
+			switch(this.state) {
+			case menuState.PLAY:
+				this.state = menuState.HELP; break;
+			case menuState.HELP:
+				this.state = menuState.EXIT; break;
+			case menuState.EXIT:
+				this.state = menuState.PLAY; break;
+			}
 		}
-		if(events.isHeld(VirtualControllerEvent.V_KEY_DOWN)) {
-			this.e.y -= SPEED * dt;
+		if(this.events.isTapped(VirtualControllerEvent.V_KEY_LEFT)) {
+			switch(this.state) {
+			case menuState.PLAY:
+				this.state = menuState.EXIT; break;
+			case menuState.HELP:
+				this.state = menuState.PLAY; break;
+			case menuState.EXIT:
+				this.state = menuState.HELP; break;
+			}
 		}
+		
+		this.menuFrame.draw();
+		this.menuFrame.render();
 		
 	}
 

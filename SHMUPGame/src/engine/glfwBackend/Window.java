@@ -14,15 +14,10 @@ import static org.lwjgl.glfw.GLFW.glfwSetWindowShouldClose;
 import static org.lwjgl.glfw.GLFW.glfwCreateWindow;
 import static org.lwjgl.glfw.GLFW.glfwDestroyWindow;
 import static org.lwjgl.glfw.GLFW.glfwGetPrimaryMonitor;
-import static org.lwjgl.glfw.GLFW.glfwGetTime;
 import static org.lwjgl.glfw.GLFW.glfwGetWindowSize;
 import static org.lwjgl.glfw.GLFW.glfwMakeContextCurrent;
-import static org.lwjgl.glfw.GLFW.glfwSetCursorPosCallback;
 import static org.lwjgl.glfw.GLFW.glfwSetErrorCallback;
 import static org.lwjgl.glfw.GLFW.glfwSetFramebufferSizeCallback;
-import static org.lwjgl.glfw.GLFW.glfwSetKeyCallback;
-import static org.lwjgl.glfw.GLFW.glfwSetMouseButtonCallback;
-import static org.lwjgl.glfw.GLFW.glfwSetScrollCallback;
 import static org.lwjgl.glfw.GLFW.glfwSetWindowMonitor;
 import static org.lwjgl.glfw.GLFW.glfwShowWindow;
 import static org.lwjgl.glfw.GLFW.glfwSwapBuffers;
@@ -42,9 +37,7 @@ import static org.lwjgl.system.MemoryUtil.NULL;
 
 import java.nio.IntBuffer;
 import java.util.ArrayList;
-import java.util.function.BiConsumer;
 
-import org.joml.Matrix4f;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.openal.AL;
@@ -68,7 +61,6 @@ public class Window implements View {
 	private int windowWidth, windowHeight;
 	private final String WINDOW_TITLE;
 	private long window;
-	private boolean fullScreen;
 	private final int WINDOW_FULL_SCREEN_WIDTH;
 	private final int WINDOW_FULL_SCREEN_HEIGHT;
 	private float r, g, b;
@@ -82,7 +74,6 @@ public class Window implements View {
 		this.windowWidth = width;
 		this.windowHeight = height;
 		this.WINDOW_TITLE = title;
-		this.fullScreen = fullScreen;
 		this.r = 0.25f;
 		this.g = 0.25f;
 		this.b = 0.25f;
@@ -209,17 +200,17 @@ public class Window implements View {
 		this.validateInRange(g, 0.0f, 1.0f);
 		this.validateInRange(b, 0.0f, 1.0f);
 		if(pixelWidth < 0)throw new IllegalArgumentException("Width of a frame must be positive!");
-		if(pixelHeight < 0)throw new IllegalArgumentException("Height of a frame must be positive!");
-		final float widthToHeightRatio = (pixelHeight==0)?0.0f:((float)pixelWidth)/((float)pixelHeight);
+		if(pixelHeight <= 0)throw new IllegalArgumentException("Height of a frame must be positive and not equal zero!");
+		final float widthToHeightRatio = ((float)pixelWidth)/((float)pixelHeight);
 		
 		GlfwFrame frame = new GlfwFrame(this, pixelWidth, pixelHeight, 1, 1, scale, r, g, b);
 		
 		WindowResizeEvent e = (w, h) -> {
 			float ratio = ((float)w) / ((float)h);
 			if(widthToHeightRatio < ratio) {
-				frame.setSize((1.0f - percentagePadding) * (1.0f / ratio), 1.0f - percentagePadding);
+				frame.setSize(((1.0f - percentagePadding)/ratio)*widthToHeightRatio, (1.0f - percentagePadding));
 			}else {
-				frame.setSize(1.0f - percentagePadding, (1.0f - percentagePadding) * (ratio));
+				frame.setSize((1.0f - percentagePadding), ((1.0f - percentagePadding) * ratio) / widthToHeightRatio);
 			}
 		};
 		this.resizeEvents.add(e);
@@ -229,7 +220,6 @@ public class Window implements View {
 	}
 	
 	public void setFullScreen(boolean fullScreen) {
-		this.fullScreen = fullScreen;
 		if(fullScreen) {
 			glfwSetWindowMonitor(window, glfwGetPrimaryMonitor(),
 					0, 0,

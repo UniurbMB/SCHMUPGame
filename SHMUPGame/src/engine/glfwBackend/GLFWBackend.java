@@ -37,6 +37,7 @@ public class GLFWBackend {
 	public void destroy() {
 		Sprite.destroy();
 		Shader.defaultShader.destroy();
+		GlfwFrame.destroy();
 		w.destroy();
 	}
 }
