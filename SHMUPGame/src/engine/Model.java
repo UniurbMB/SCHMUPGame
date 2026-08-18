@@ -6,4 +6,6 @@ public interface Model {
 	ControllerEventsInterface pollEvents();
 	public void terminate();
 	public View getView();
+	public void request(float t, Runnable e);
+	public float getCurrentTime();
 }

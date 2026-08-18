@@ -9,6 +9,7 @@ public class Game implements Model{
 	private View v;
 	private Time t;
 	private Terminator term;
+	private TimedEventHandler e = new TimedEventHandlerImplementation();
 	
 	public Game(Scene s, Controller c, View v, Time t, Terminator term) {
 		this.s = s;
@@ -24,6 +25,7 @@ public class Game implements Model{
 	
 	@Override
 	public void changeScene(Scene s) {
+		this.s.deinit();
 		this.s = s;
 		this.s.setModel(this);
 		this.s.init();
@@ -31,7 +33,9 @@ public class Game implements Model{
 	
 	public void run() {
 		c.pollEvents();
+		this.e.handle(lastTime);
 		s.update(dt);
+		s.updateEntities(dt);
 		v.render();
 		dt = t.getCurrent() - lastTime;
 		limitFps();
@@ -58,5 +62,12 @@ public class Game implements Model{
 	}
 	
 	public View getView() {return this.v;}
+	
+	public void request(float t, Runnable e) {
+		this.e.request(t, e);
+	}
+	
+	@Override
+	public float getCurrentTime() {return this.lastTime;}
 
 }

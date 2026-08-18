@@ -27,7 +27,7 @@ public class Sprite extends RenderObject {
 	private static int defaultSprite = 0;
 	private static int vbo = 0, vao = 0, ebo = 0;
 	public final static Shader shader = Shader.defaultShader;
-	private float r = 1.0f, g = 1.0f, b = 1.0f;
+	protected float r = 1.0f, g = 1.0f, b = 1.0f;
 	
 	public Sprite(String texturePath, Entity e, float w, float h) throws FileNotFoundException{
 		super(w, h);

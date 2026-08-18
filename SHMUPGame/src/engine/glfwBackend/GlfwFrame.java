@@ -108,6 +108,9 @@ public class GlfwFrame extends Sprite implements Frame{
 	@Override
 	public void associate(RenderObject r) {this.associate(r.getEntity());}
 	
+	@Override
+	public void disassociate(Entity e) {this.objectsToRender.remove(e);}
+	
 	public void destroyThis() {
 		glDeleteTextures(this.textureId);
 		glDeleteFramebuffers(this.frameBufferId);

@@ -37,6 +37,7 @@ import static org.lwjgl.system.MemoryUtil.NULL;
 
 import java.nio.IntBuffer;
 import java.util.ArrayList;
+import java.util.Optional;
 
 import org.lwjgl.BufferUtils;
 import org.lwjgl.glfw.GLFWErrorCallback;
@@ -56,6 +57,7 @@ public class Window implements View {
 	}
 	
 	private ArrayList<WindowResizeEvent> resizeEvents = new ArrayList<>();
+	private Optional<WindowResizeEvent> fe = Optional.empty();
 	public final int WINDOW_WIDTH;
 	public final int WINDOW_HEIGHT;
 	private int windowWidth, windowHeight;
@@ -139,6 +141,7 @@ public class Window implements View {
 			this.windowWidth = newWidth;
 			this.windowHeight = newHeight;
 			this.resizeEvents.forEach(e -> e.invoke(newWidth, newHeight));
+			this.fe.ifPresent(e -> e.invoke(newWidth, newHeight));
 		});
 		
 	}
@@ -213,7 +216,7 @@ public class Window implements View {
 				frame.setSize((1.0f - percentagePadding), ((1.0f - percentagePadding) * ratio) / widthToHeightRatio);
 			}
 		};
-		this.resizeEvents.add(e);
+		this.fe = Optional.of(e);
 		e.invoke(this.windowWidth, this.windowHeight);
 		
 		return frame;

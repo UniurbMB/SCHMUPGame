@@ -35,5 +35,10 @@ public class HelpScene extends Scene {
 		this.f.draw();
 		this.f.render();
 	}
+	
+	@Override
+	public void deinit() {
+		this.f.destroyThis();
+	}
 
 }

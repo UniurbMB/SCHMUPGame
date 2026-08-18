@@ -74,6 +74,8 @@ public class MainMenuScene extends Scene{
 		
 		if(this.events.isTapped(VirtualControllerEvent.V_SHOOT)) {
 			switch(this.state) {
+			case menuState.PLAY:
+				this.game.changeScene(new GameScene()); break;
 			case menuState.HELP:
 				this.game.changeScene(new HelpScene()); break;
 			case menuState.EXIT:
@@ -106,6 +108,11 @@ public class MainMenuScene extends Scene{
 		this.menuFrame.draw();
 		this.menuFrame.render();
 		
+	}
+	
+	@Override
+	public void deinit() {
+		this.menuFrame.destroyThis();
 	}
 
 }
