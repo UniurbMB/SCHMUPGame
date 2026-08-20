@@ -1,38 +1,7 @@
 package engine.glfwBackend;
 
-import static org.lwjgl.glfw.GLFW.GLFW_CONTEXT_VERSION_MAJOR;
-import static org.lwjgl.glfw.GLFW.GLFW_CONTEXT_VERSION_MINOR;
-import static org.lwjgl.glfw.GLFW.GLFW_DONT_CARE;
-import static org.lwjgl.glfw.GLFW.GLFW_FALSE;
-import static org.lwjgl.glfw.GLFW.GLFW_OPENGL_CORE_PROFILE;
-import static org.lwjgl.glfw.GLFW.GLFW_OPENGL_PROFILE;
-import static org.lwjgl.glfw.GLFW.GLFW_RESIZABLE;
-import static org.lwjgl.glfw.GLFW.GLFW_TRUE;
-import static org.lwjgl.glfw.GLFW.GLFW_VISIBLE;
-import static org.lwjgl.glfw.GLFW.glfwWindowShouldClose;
-import static org.lwjgl.glfw.GLFW.glfwSetWindowShouldClose;
-import static org.lwjgl.glfw.GLFW.glfwCreateWindow;
-import static org.lwjgl.glfw.GLFW.glfwDestroyWindow;
-import static org.lwjgl.glfw.GLFW.glfwGetPrimaryMonitor;
-import static org.lwjgl.glfw.GLFW.glfwGetWindowSize;
-import static org.lwjgl.glfw.GLFW.glfwMakeContextCurrent;
-import static org.lwjgl.glfw.GLFW.glfwSetErrorCallback;
-import static org.lwjgl.glfw.GLFW.glfwSetFramebufferSizeCallback;
-import static org.lwjgl.glfw.GLFW.glfwSetWindowMonitor;
-import static org.lwjgl.glfw.GLFW.glfwShowWindow;
-import static org.lwjgl.glfw.GLFW.glfwSwapBuffers;
-import static org.lwjgl.glfw.GLFW.glfwWindowHint;
-import static org.lwjgl.openal.ALC10.ALC_DEFAULT_DEVICE_SPECIFIER;
-import static org.lwjgl.openal.ALC10.alcCloseDevice;
-import static org.lwjgl.openal.ALC10.alcCreateContext;
-import static org.lwjgl.openal.ALC10.alcDestroyContext;
-import static org.lwjgl.openal.ALC10.alcGetString;
-import static org.lwjgl.openal.ALC10.alcMakeContextCurrent;
-import static org.lwjgl.openal.ALC10.alcOpenDevice;
-import static org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT;
-import static org.lwjgl.opengl.GL11.glClear;
-import static org.lwjgl.opengl.GL11.glClearColor;
-import static org.lwjgl.opengl.GL11.glViewport;
+import static org.lwjgl.glfw.GLFW.*;
+import static org.lwjgl.opengl.GL11.*;
 import static org.lwjgl.system.MemoryUtil.NULL;
 
 import java.nio.IntBuffer;
@@ -41,10 +10,6 @@ import java.util.Optional;
 
 import org.lwjgl.BufferUtils;
 import org.lwjgl.glfw.GLFWErrorCallback;
-import org.lwjgl.openal.AL;
-import org.lwjgl.openal.ALC;
-import org.lwjgl.openal.ALCCapabilities;
-import org.lwjgl.openal.ALCapabilities;
 import org.lwjgl.opengl.GL;
 
 import engine.Frame;
@@ -66,9 +31,6 @@ public class Window implements View {
 	private final int WINDOW_FULL_SCREEN_WIDTH;
 	private final int WINDOW_FULL_SCREEN_HEIGHT;
 	private float r, g, b;
-	
-	private long audioContext;
-	private long audioDevice;
 	
 	public Window(int width, int height, String title, boolean resizable, boolean fullScreen) {
 		this.WINDOW_WIDTH = width;
@@ -117,20 +79,6 @@ public class Window implements View {
 		glfwMakeContextCurrent(this.window);
 		glfwShowWindow(this.window);
 		
-		String defaultAudioDevice = alcGetString(0, ALC_DEFAULT_DEVICE_SPECIFIER);
-		audioDevice = alcOpenDevice(defaultAudioDevice);
-		
-		int[] attributes = {0};
-		audioContext = alcCreateContext(audioDevice, attributes);
-		alcMakeContextCurrent(audioContext);
-		
-		ALCCapabilities alcCapabilities = ALC.createCapabilities(audioDevice);
-		ALCapabilities alCapabilities = AL.createCapabilities(alcCapabilities);
-		
-		if(!alCapabilities.OpenAL10) {
-			throw new RuntimeException("OpenAL10 is not supported on this device!");
-		}
-		
 		GL.createCapabilities(true);
 		IntBuffer w = BufferUtils.createIntBuffer(1);
 		IntBuffer h = BufferUtils.createIntBuffer(1);
@@ -175,8 +123,6 @@ public class Window implements View {
 	
 	public void destroy() {
 		glfwDestroyWindow(window);
-		alcDestroyContext(this.audioContext);
-		alcCloseDevice(this.audioDevice);
 		glfwSetErrorCallback(null).free();
 	}
 	
